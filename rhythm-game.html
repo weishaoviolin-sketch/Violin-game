@@ -1,0 +1,496 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>小提琴节奏闯关屋 · Wei Studio</title>
+  <style>
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; user-select: none; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "PingFang SC", "Microsoft YaHei", sans-serif;
+      background: linear-gradient(135deg, #fff8ee 0%, #f0f7ff 100%);
+      color: #2c3e50;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 16px;
+    }
+    .app {
+      width: 100%;
+      max-width: 480px;
+      background: #ffffff;
+      border-radius: 24px;
+      padding: 20px;
+      box-shadow: 0 12px 32px rgba(44, 62, 80, 0.08);
+      text-align: center;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+    }
+    h1 { font-size: 22px; margin: 4px 0 12px; color: #1e3a5f; }
+    .tabs {
+      display: flex;
+      gap: 8px;
+      background: #f1f5f9;
+      padding: 5px;
+      border-radius: 14px;
+      margin-bottom: 16px;
+    }
+    .tab {
+      flex: 1;
+      padding: 10px 6px;
+      border: none;
+      border-radius: 10px;
+      background: transparent;
+      font-size: 14px;
+      font-weight: 600;
+      color: #64748b;
+      cursor: pointer;
+    }
+    .tab.active {
+      background: #ffffff;
+      color: #2563eb;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+    }
+    .section-label { font-size: 13px; color: #64748b; margin: 10px 0 6px; font-weight: 600; }
+    .btn-row { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; margin-bottom: 12px; }
+    .chip {
+      flex: 1;
+      min-width: 84px;
+      padding: 10px 8px;
+      border: 2px solid #e2e8f0;
+      border-radius: 12px;
+      background: #fff;
+      font-size: 14px;
+      font-weight: 600;
+      color: #334155;
+      cursor: pointer;
+    }
+    .chip.active {
+      border-color: #2563eb;
+      background: #eff6ff;
+      color: #1d4ed8;
+    }
+    .song-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .song-btn {
+      padding: 10px;
+      border: 2px solid #e2e8f0;
+      border-radius: 14px;
+      background: #fff;
+      font-size: 14px;
+      font-weight: 600;
+      color: #334155;
+      cursor: pointer;
+      text-align: center;
+    }
+    .song-btn small { display: block; font-size: 11px; color: #64748b; font-weight: 400; margin-top: 2px; }
+    .song-btn.active { border-color: #f59e0b; background: #fffbeb; color: #b45309; }
+
+    .beats-display {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 14px;
+      min-height: 76px;
+      margin: 12px 0;
+    }
+    .beat-dot {
+      width: 52px;
+      height: 52px;
+      border-radius: 50%;
+      background: #e2e8f0;
+      color: #64748b;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+      font-weight: 700;
+      transition: transform 0.08s, background 0.08s;
+    }
+    .beat-dot.accent { border: 3px solid #fca5a5; }
+    .beat-dot.active {
+      transform: scale(1.22);
+      background: #3b82f6;
+      color: #fff;
+      box-shadow: 0 0 18px rgba(59, 130, 246, 0.5);
+    }
+    .beat-dot.accent.active {
+      background: #ef4444;
+      box-shadow: 0 0 18px rgba(239, 68, 68, 0.5);
+    }
+
+    .pattern-strip {
+      display: flex;
+      justify-content: center;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin: 8px 0 12px;
+      min-height: 44px;
+    }
+    .note-pill {
+      padding: 6px 10px;
+      border-radius: 10px;
+      background: #f1f5f9;
+      font-size: 14px;
+      font-weight: 600;
+      color: #475569;
+    }
+    .note-pill.active {
+      background: #f59e0b;
+      color: #fff;
+      transform: scale(1.1);
+    }
+
+    .feedback {
+      height: 30px;
+      font-size: 18px;
+      font-weight: 700;
+      margin: 4px 0 8px;
+    }
+    .fb-good { color: #16a34a; }
+    .fb-early { color: #ea580c; }
+    .fb-late { color: #2563eb; }
+
+    .score-bar {
+      font-size: 14px;
+      color: #475569;
+      margin-bottom: 12px;
+      font-weight: 600;
+    }
+
+    .tap-btn {
+      width: 100%;
+      padding: 28px 16px;
+      border: none;
+      border-radius: 22px;
+      background: linear-gradient(135deg, #2563eb 0%, #3b82f6 100%);
+      color: #fff;
+      font-size: 22px;
+      font-weight: 700;
+      box-shadow: 0 8px 20px rgba(37, 99, 235, 0.3);
+      cursor: pointer;
+      margin-top: auto;
+    }
+    .tap-btn:active {
+      transform: scale(0.97);
+      background: linear-gradient(135deg, #1d4ed8 0%, #2563eb 100%);
+    }
+    .ctrl-row {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+    .ctrl-btn {
+      flex: 1;
+      padding: 12px;
+      border: none;
+      border-radius: 14px;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .start-btn { background: #10b981; color: #fff; }
+    .start-btn.running { background: #ef4444; }
+    .demo-btn { background: #fef3c7; color: #b45309; }
+
+    .hidden { display: none !important; }
+    .footer {
+      margin-top: 12px;
+      font-size: 12px;
+      color: #94a3b8;
+      text-align: center;
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <h1>🥁 小提琴节奏闯关屋</h1>
+
+    <div class="tabs">
+      <button class="tab active" id="tabWarmup" onclick="switchMode('warmup')">1. 拍号热身</button>
+      <button class="tab" id="tabSong" onclick="switchMode('song')">2. 曲目挑战</button>
+    </div>
+
+    <!-- 热身模式控制区 -->
+    <div id="warmupPanel">
+      <div class="section-label">选择拍号（拍式）</div>
+      <div class="btn-row">
+        <button class="chip" data-meter="2" onclick="setMeter(2, this)">2/4 拍</button>
+        <button class="chip active" data-meter="4" onclick="setMeter(4, this)">4/4 拍</button>
+        <button class="chip" data-meter="3" onclick="setMeter(3, this)">3/4 拍</button>
+      </div>
+    </div>
+
+    <!-- 曲目模式控制区 -->
+    <div id="songPanel" class="hidden">
+      <div class="section-label">选择一首经典小曲</div>
+      <div class="song-grid">
+        <button class="song-btn active" onclick="selectSong('twinkle', this)">⭐ 小星星<small>4/4 拍 · 变奏节奏</small></button>
+        <button class="song-btn" onclick="selectSong('ode', this)">🎵 欢乐颂<small>4/4 拍 · 稳拍长音</small></button>
+        <button class="song-btn" onclick="selectSong('tiger', this)">🐯 两只老虎<small>2/4 拍 · 轻快二拍</small></button>
+        <button class="song-btn" onclick="selectSong('birthday', this)">🎂 生日快乐<small>3/4 拍 · 舞曲三拍</small></button>
+      </div>
+      <div class="pattern-strip" id="patternStrip"></div>
+    </div>
+
+    <div class="section-label">选择速度</div>
+    <div class="btn-row">
+      <button class="chip" data-bpm="60" onclick="setBpm(60, this)">慢速 60</button>
+      <button class="chip active" data-bpm="80" onclick="setBpm(80, this)">中速 80</button>
+      <button class="chip" data-bpm="100" onclick="setBpm(100, this)">欢快 100</button>
+    </div>
+
+    <div class="beats-display" id="beatsDisplay"></div>
+
+    <div class="ctrl-row">
+      <button class="ctrl-btn start-btn" id="startBtn" onclick="togglePlay()">▶ 开始节拍</button>
+      <button class="ctrl-btn demo-btn hidden" id="demoBtn" onclick="playDemo()">🔊 听示范</button>
+    </div>
+
+    <div class="feedback" id="feedback">点击「开始节拍」，跟着圆点打拍子</div>
+    <div class="score-bar">连对：<span id="streak">0</span> 次 &nbsp;|&nbsp; 星星：<span id="stars">0</span> ⭐</div>
+
+    <button class="tap-btn" id="tapBtn" onpointerdown="handleTap(event)">👏 点这里打拍子</button>
+  </div>
+
+  <div class="footer">© Wei Studio（微微工作室）· AI 音乐教学工具研发（定稿后正式启用）</div>
+
+  <script>
+    let audioCtx = null;
+    let mode = 'warmup';
+    let meter = 4;
+    let bpm = 80;
+    let isRunning = false;
+    let timer = null;
+    let currentBeat = -1;
+    let lastBeatTime = 0;
+    let streak = 0;
+    let stars = 0;
+
+    const songs = {
+      twinkle: {
+        name: '小星星',
+        meter: 4,
+        labels: ['跑跑', '跑跑', '走', '走'],
+        notes: [262, 262, 392, 392, 440, 440, 392, 392]
+      },
+      ode: {
+        name: '欢乐颂',
+        meter: 4,
+        labels: ['走', '走', '走', '走'],
+        notes: [330, 330, 349, 392]
+      },
+      tiger: {
+        name: '两只老虎',
+        meter: 2,
+        labels: ['哒', '哒'],
+        notes: [262, 294, 330, 262]
+      },
+      birthday: {
+        name: '生日快乐',
+        meter: 3,
+        labels: ['强', '弱', '弱'],
+        notes: [262, 294, 262]
+      }
+    };
+    let currentSongKey = 'twinkle';
+
+    function ensureAudio() {
+      if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+    }
+
+    function playClick(isAccent) {
+      ensureAudio();
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(isAccent ? 1050 : 720, audioCtx.currentTime);
+      gain.gain.setValueAtTime(isAccent ? 0.35 : 0.22, audioCtx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.09);
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start();
+      osc.stop(audioCtx.currentTime + 0.1);
+    }
+
+    function playTone(freq, duration = 0.28) {
+      ensureAudio();
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+      gain.gain.setValueAtTime(0.25, audioCtx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start();
+      osc.stop(audioCtx.currentTime + duration);
+    }
+
+    function renderBeats() {
+      const box = document.getElementById('beatsDisplay');
+      box.innerHTML = '';
+      for (let i = 0; i < meter; i++) {
+        const dot = document.createElement('div');
+        dot.className = 'beat-dot' + (i === 0 ? ' accent' : '');
+        dot.id = 'dot-' + i;
+        dot.textContent = i + 1;
+        box.appendChild(dot);
+      }
+      renderPattern();
+    }
+
+    function renderPattern() {
+      const strip = document.getElementById('patternStrip');
+      const labels = songs[currentSongKey].labels;
+      strip.innerHTML = '';
+      labels.forEach((lbl, idx) => {
+        const el = document.createElement('div');
+        el.className = 'note-pill';
+        el.id = 'pill-' + idx;
+        el.textContent = lbl;
+        strip.appendChild(el);
+      });
+    }
+
+    function switchMode(newMode) {
+      stopPlay();
+      mode = newMode;
+      document.getElementById('tabWarmup').classList.toggle('active', mode === 'warmup');
+      document.getElementById('tabSong').classList.toggle('active', mode === 'song');
+      document.getElementById('warmupPanel').classList.toggle('hidden', mode !== 'warmup');
+      document.getElementById('songPanel').classList.toggle('hidden', mode !== 'song');
+      document.getElementById('demoBtn').classList.toggle('hidden', mode !== 'song');
+      if (mode === 'song') {
+        meter = songs[currentSongKey].meter;
+      }
+      renderBeats();
+    }
+
+    function setMeter(m, btn) {
+      stopPlay();
+      meter = m;
+      document.querySelectorAll('#warmupPanel .chip').forEach(c => c.classList.remove('active'));
+      btn.classList.add('active');
+      renderBeats();
+    }
+
+    function setBpm(b, btn) {
+      bpm = b;
+      btn.parentElement.querySelectorAll('.chip').forEach(c => c.classList.remove('active'));
+      btn.classList.add('active');
+      if (isRunning) { stopPlay(); togglePlay(); }
+    }
+
+    function selectSong(key, btn) {
+      stopPlay();
+      currentSongKey = key;
+      meter = songs[key].meter;
+      document.querySelectorAll('.song-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      renderBeats();
+      setFeedback('已选《' + songs[key].name + '》，先听示范或直接开始', '');
+    }
+
+    function tick() {
+      currentBeat = (currentBeat + 1) % meter;
+      lastBeatTime = performance.now();
+      const isAccent = currentBeat === 0;
+      playClick(isAccent);
+
+      for (let i = 0; i < meter; i++) {
+        const dot = document.getElementById('dot-' + i);
+        if (dot) dot.classList.toggle('active', i === currentBeat);
+      }
+      if (mode === 'song') {
+        const len = songs[currentSongKey].labels.length;
+        for (let i = 0; i < len; i++) {
+          const pill = document.getElementById('pill-' + i);
+          if (pill) pill.classList.toggle('active', i === (currentBeat % len));
+        }
+      }
+    }
+
+    function togglePlay() {
+      if (isRunning) {
+        stopPlay();
+        return;
+      }
+      ensureAudio();
+      isRunning = true;
+      currentBeat = -1;
+      const btn = document.getElementById('startBtn');
+      btn.textContent = '⏹ 停止';
+      btn.classList.add('running');
+      setFeedback('跟着发光的圆点拍！', '');
+      tick();
+      timer = setInterval(tick, (60 / bpm) * 1000);
+    }
+
+    function stopPlay() {
+      isRunning = false;
+      if (timer) clearInterval(timer);
+      timer = null;
+      const btn = document.getElementById('startBtn');
+      btn.textContent = '▶ 开始节拍';
+      btn.classList.remove('running');
+      document.querySelectorAll('.beat-dot, .note-pill').forEach(el => el.classList.remove('active'));
+    }
+
+    function playDemo() {
+      ensureAudio();
+      const notes = songs[currentSongKey].notes;
+      const step = (60 / bpm) * 1000;
+      notes.forEach((f, i) => {
+        setTimeout(() => playTone(f, (step / 1000) * 0.85), i * step);
+      });
+    }
+
+    function setFeedback(text, cls) {
+      const fb = document.getElementById('feedback');
+      fb.textContent = text;
+      fb.className = 'feedback ' + cls;
+    }
+
+    function handleTap(e) {
+      e.preventDefault();
+      if (!isRunning) {
+        setFeedback('先点上面的「开始节拍」哦', '');
+        return;
+      }
+      const interval = (60 / bpm) * 1000;
+      const now = performance.now();
+      const diff = now - lastBeatTime;
+      const tolerance = Math.min(180, interval * 0.28);
+
+      if (diff <= tolerance || (interval - diff) <= tolerance) {
+        streak++;
+        if (streak % 5 === 0) stars++;
+        setFeedback('刚好！✨', 'fb-good');
+      } else if (diff > interval / 2) {
+        streak = 0;
+        setFeedback('抢拍了（有点早）', 'fb-early');
+      } else {
+        streak = 0;
+        setFeedback('拖拍了（有点晚）', 'fb-late');
+      }
+      document.getElementById('streak').textContent = streak;
+      document.getElementById('stars').textContent = stars;
+    }
+
+    window.addEventListener('keydown', (e) => {
+      if (e.code === 'Space') handleTap(e);
+    });
+
+    renderBeats();
+  </script>
+</body>
+</html>
